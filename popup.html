@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Send to Notion</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="header-left">
+        <span class="brand-badge">N</span>
+        <div id="db-picker-wrap" class="db-picker-wrap">
+          <button id="db-picker-btn" class="db-picker-btn" type="button">
+            <span id="db-picker-label">选择数据库</span>
+            <svg class="chev" viewBox="0 0 12 12" width="10" height="10"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div id="db-menu" class="notion-menu hidden"></div>
+        </div>
+        <button id="refresh-schema-btn" class="ghost-icon-btn" type="button" title="刷新数据库与字段">↻</button>
+      </div>
+      <nav class="tabs">
+        <button id="tab-clip" class="tab-btn active" type="button" data-i18n="tabClip">剪藏</button>
+        <button id="tab-settings" class="tab-btn" type="button" data-i18n="tabSettings">设置</button>
+      </nav>
+    </header>
+
+    <!-- 剪藏面板 -->
+    <main id="panel-clip" class="panel">
+      <div id="empty-config-tip" class="notice hidden">
+        <span data-i18n="emptyConfigTip">尚未配置 Notion Token 或暂无已授权的数据库。</span>
+        <button id="go-settings-btn" class="link-btn" type="button" data-i18n="goSettings">去配置 →</button>
+      </div>
+
+      <div id="clip-form-wrap">
+        <!-- 原生 Notion 页面标题 -->
+        <div id="title-wrap" class="notion-title-wrap"></div>
+
+        <!-- 剪藏模式切换 -->
+        <div class="mode-bar">
+          <button type="button" class="mode-pill active" data-mode="page" data-i18n="modePage">仅页面</button>
+          <button type="button" class="mode-pill" data-mode="highlight" data-i18n="modeHighlight">含高亮</button>
+          <button type="button" class="mode-pill" data-mode="article" data-i18n="modeArticle">含正文</button>
+          <span id="article-hint" class="mode-hint hidden"></span>
+        </div>
+
+        <!-- 原生 Notion 双栏属性表 -->
+        <div id="dynamic-fields" class="prop-table"></div>
+
+        <!-- 高亮引用预览 -->
+        <div id="highlight-box" class="notion-quote-box hidden">
+          <div class="quote-bar">
+            <span data-i18n="quoteLabel">高亮引用</span>
+            <button id="clear-highlight-btn" class="mini-link" type="button" data-i18n="removeBtn">移除</button>
+          </div>
+          <textarea id="highlight-input" rows="3" data-i18n-placeholder="highlightPlaceholder" placeholder="已选中的高亮内容..."></textarea>
+        </div>
+
+        <!-- 正文补充笔记 -->
+        <div class="notion-note-wrap">
+          <textarea id="note-input" rows="2" data-i18n-placeholder="notePlaceholder" placeholder="在正文中添加一条笔记或想法..."></textarea>
+        </div>
+
+        <div class="footer-actions">
+          <button id="save-defaults-btn" class="ghost-btn" type="button" data-i18n="saveDefaults" title="将当前下拉/标签选项记为该库默认值">设为默认</button>
+          <button id="save-btn" class="notion-primary-btn" type="button"><span data-i18n="saveBtn">保存到 Notion</span> <span class="kbd">⌘↵</span></button>
+        </div>
+      </div>
+
+      <div id="status-msg" class="status hidden"></div>
+    </main>
+
+    <!-- 设置面板 -->
+    <main id="panel-settings" class="panel hidden">
+      <div class="setting-block">
+        <label class="setting-label" for="token-input" data-i18n="tokenLabel">Notion Internal Integration Token</label>
+        <div class="input-group">
+          <input id="token-input" class="setting-input" type="password" placeholder="ntn_... / secret_..." />
+          <button id="toggle-token-btn" class="ghost-btn" type="button" data-i18n="showBtn">Show</button>
+          <button id="save-token-btn" class="notion-primary-btn compact" type="button" data-i18n="saveBtnShort">Save</button>
+        </div>
+        <p id="token-hint" class="hint" data-i18n="tokenHint"></p>
+      </div>
+
+      <hr class="divider" />
+
+      <div class="setting-block">
+        <div class="setting-row-head">
+          <label class="setting-label" data-i18n="authorizedDbs">Authorized Databases</label>
+          <button id="sync-dbs-btn" class="mini-link" type="button" data-i18n="resyncBtn">Refresh</button>
+        </div>
+        <div id="db-list" class="db-list"></div>
+      </div>
+
+      <details class="manual-details">
+        <summary class="mini-link" data-i18n="manualAddLabel">+ Add database manually (URL or ID)</summary>
+        <div class="input-group" style="margin-top:6px;">
+          <input id="new-db-input" class="setting-input" type="text" placeholder="https://www.notion.so/... or ID" />
+          <button id="add-db-btn" class="ghost-btn" type="button" data-i18n="addBtn">Add</button>
+        </div>
+      </details>
+
+      <div id="settings-status" class="status hidden"></div>
+    </main>
+  </div>
+
+  <script src="notion_api.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
