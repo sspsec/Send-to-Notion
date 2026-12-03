@@ -4,6 +4,14 @@
 
 一款轻量、注重隐私、开源的 Chrome 浏览器扩展（Manifest V3），可将网页、划词高亮、完整文章正文、链接以及防盗链图片直接保存到任意自定义 Notion 数据库。
 
+## 效果预览
+
+<p align="center">
+  <img src="docs/popup.png" width="380" alt="Send to Notion 弹窗界面" />
+  <br /><br />
+  <img src="docs/context-menu.png" width="520" alt="右键快捷菜单" />
+</p>
+
 ## 核心特性
 - **原生 Notion 界面**：极简双栏属性表、彩色选项标签、自定义下拉框，支持自动浅色 / 深色主题适配。
 - **自动获取数据库结构**：输入一次 Notion Internal Integration Token 即可自动列出所有已授权的数据库，并动态渲染对应字段（`title`、`url`、`rich_text`、`select`、`status`、`multi_select`、`date`、`checkbox`、`number`）。

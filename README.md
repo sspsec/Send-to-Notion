@@ -4,6 +4,14 @@ English | [简体中文](README_ZH.md)
 
 A lightweight, privacy-first, open-source Chrome extension (Manifest V3) for saving web pages, highlighted text, full articles, links, and anti-hotlink images directly into any custom Notion database.
 
+## Preview
+
+<p align="center">
+  <img src="docs/popup.png" width="380" alt="Send to Notion Popup" />
+  <br /><br />
+  <img src="docs/context-menu.png" width="520" alt="Right-Click Context Menu" />
+</p>
+
 ## Features
 - **Native Notion UI**: Clean 2-column property table, colored option pills, custom dropdowns, and automatic Light / Dark mode.
 - **Auto Schema Discovery**: Enter your Notion Internal Integration Token once to automatically list all authorized databases and dynamically render their fields (`title`, `url`, `rich_text`, `select`, `status`, `multi_select`, `date`, `checkbox`, `number`).
