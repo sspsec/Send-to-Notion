@@ -215,6 +215,9 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
 
     if (menuId === "save-selection-to-notion") {
       highlightText = (info.selectionText || "").trim();
+      if (highlightText) {
+        pageTitle = highlightText;
+      }
     } else if (menuId === "save-link-to-notion") {
       pageUrl = info.linkUrl || pageUrl;
       pageTitle = info.linkText?.trim() || pageUrl;
@@ -262,7 +265,8 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
       "save-link-to-notion": "链接已保存到 Notion",
       "save-image-to-notion": "图片已保存到 Notion",
     };
-    notify(labelMap[menuId] || "已保存到 Notion", `「${db.title}」：${pageTitle}`);
+    const previewTitle = pageTitle.length > 60 ? `${pageTitle.slice(0, 60)}…` : pageTitle;
+    notify(labelMap[menuId] || "已保存到 Notion", `「${db.title}」：${previewTitle}`);
   } catch (err) {
     showBadge("ERR", "#dc2626");
     notify("保存到 Notion 失败", err.message || String(err));

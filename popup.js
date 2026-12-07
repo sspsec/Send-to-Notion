@@ -180,6 +180,17 @@ async function getCurrentTabInfo() {
   state.captureMode = state.selectionText ? "highlight" : "page";
 }
 
+function syncTitleForMode(mode) {
+  const titleInput = els.titleWrap.querySelector(".notion-title-input");
+  if (!titleInput || titleInput.dataset.userEdited === "true") return;
+  if (mode === "highlight") {
+    const hl = (els.highlightInput.value || state.selectionText || "").trim();
+    titleInput.value = hl || state.tabTitle || "";
+  } else {
+    titleInput.value = state.tabTitle || "";
+  }
+}
+
 function setCaptureMode(mode) {
   state.captureMode = mode;
   for (const btn of els.modeBtns) {
@@ -189,6 +200,7 @@ function setCaptureMode(mode) {
   if (mode === "highlight" && state.selectionText && !els.highlightInput.value) {
     els.highlightInput.value = state.selectionText;
   }
+  syncTitleForMode(mode);
   if (mode === "article") {
     els.articleHint.textContent =
       state.articleParagraphs.length > 0 ? `已提取 ${state.articleParagraphs.length} 段` : "无长正文";
@@ -351,9 +363,17 @@ function renderDynamicFields() {
       titleInput.rows = 2;
       titleInput.className = "notion-title-input";
       titleInput.placeholder = prop.name || "无标题";
-      titleInput.value = state.tabTitle || "";
+      const initialHighlight = (els.highlightInput.value || state.selectionText || "").trim();
+      titleInput.value =
+        state.captureMode === "highlight" && initialHighlight
+          ? initialHighlight
+          : state.tabTitle || "";
       titleInput.dataset.propName = prop.name;
       titleInput.dataset.propType = "title";
+      titleInput.dataset.userEdited = "false";
+      titleInput.addEventListener("input", () => {
+        titleInput.dataset.userEdited = "true";
+      });
       els.titleWrap.appendChild(titleInput);
       continue;
     }
@@ -604,6 +624,12 @@ els.saveTokenBtn.addEventListener("click", async () => {
   await refreshAuthorizedDatabases(els.settingsStatus);
   els.saveTokenBtn.disabled = false;
   els.saveTokenBtn.textContent = "保存并自动拉取全部数据库";
+});
+
+els.highlightInput.addEventListener("input", () => {
+  if (state.captureMode === "highlight") {
+    syncTitleForMode("highlight");
+  }
 });
 
 els.clearHighlightBtn.addEventListener("click", () => {
